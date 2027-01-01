@@ -681,6 +681,69 @@
   .toast.show { display: block; }
 
   /* All 12 summary view */
+
+  /* Daily dignified affirmation card */
+  .daily-quote {
+    margin: 18px 0 4px;
+    padding: 26px 24px 22px;
+    background: linear-gradient(180deg, rgba(255, 252, 246, 0.92), rgba(246, 239, 226, 0.78));
+    border: 1px solid rgba(168, 127, 53, 0.34);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    position: relative;
+    box-shadow: 0 8px 24px rgba(30, 77, 69, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .daily-quote {
+      background: linear-gradient(180deg, rgba(35, 42, 40, 0.92), rgba(27, 33, 31, 0.88));
+      border-color: rgba(200, 164, 93, 0.32);
+    }
+  }
+
+  .daily-quote-mark {
+    display: block;
+    font-family: "Hahmlet", serif;
+    font-size: 32px;
+    line-height: 0.7;
+    color: rgba(168, 127, 53, 0.55);
+    margin-bottom: 10px;
+    user-select: none;
+  }
+
+  .daily-quote-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--gold, #A87F35);
+    margin-bottom: 12px;
+  }
+
+  .daily-quote-text {
+    margin: 0 auto;
+    max-width: 560px;
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.72;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  .daily-quote-sub {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    word-break: keep-all;
+  }
+
+  @media (min-width: 640px) {
+    .daily-quote { padding: 30px 36px 26px; }
+    .daily-quote-text { font-size: 18.5px; }
+  }
+
   .all-grid {
     display: none;
     grid-template-columns: 1fr;
@@ -1068,6 +1131,13 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="daily-quote" aria-label="오늘 나를 위한 한마디">
+      <span class="daily-quote-mark" aria-hidden="true">“</span>
+      <span class="daily-quote-label">오늘 나를 위한 한마디</span>
+      <p class="daily-quote-text" id="dailyQuoteText"></p>
+      <p class="daily-quote-sub" id="dailyQuoteSub"></p>
     </section>
 
     <section class="all-grid" id="allGrid" aria-label="전체 12지 요약"></section>
@@ -1468,10 +1538,59 @@
     }
   }
 
+  var DAILY_QUOTES = [
+    { text: "서두르지 않아도 괜찮습니다. 방향이 바르다면, 당신의 걸음은 이미 도착을 향해 가고 있습니다.", sub: "조급함을 내려놓는 하루" },
+    { text: "오늘 내가 건넨 다정한 한마디가, 누군가의 하루를 버티게 하는 가장 따뜻한 빛이 됩니다.", sub: "말의 온도를 기억하는 날" },
+    { text: "완벽한 하루보다, 흔들리면서도 스스로를 놓지 않은 하루가 훨씬 단단합니다.", sub: "꾸준함이 쌓이는 순간" },
+    { text: "지나온 날의 수고가 헛되지 않았음을, 머지않은 어느 평범한 날이 조용히 증명해 줄 것입니다.", sub: "당신의 시간을 믿으며" },
+    { text: "품격은 화려하게 드러내는 데 있지 않고, 작은 약속과 태도를 끝까지 지키는 데서 묻어납니다.", sub: "단정함의 힘" },
+    { text: "마음이 복잡할수록 멀리 보려 애쓰지 마세요. 오늘 눈앞의 한 걸음만 정성껏 디디면 충분합니다.", sub: "작은 집중의 여유" },
+    { text: "누군가와 비교하며 작아질 필요는 없습니다. 계절마다 피는 꽃의 때가 다를 뿐입니다.", sub: "나만의 속도로" },
+    { text: "좋은 인연은 억지로 붙잡는 손이 아니라, 편안히 곁을 지켜 주는 마음 곁에 오래 머뭅니다.", sub: "관계의 여백" },
+    { text: "오늘 겪은 작은 실수는 실패가 아니라, 다음 선택을 더 현명하게 만드는 조용한 안내입니다.", sub: "배움의 자리" },
+    { text: "남의 기대에 맞추느라 지친 날이라면, 오늘만큼은 내 마음이 편안한 쪽을 먼저 선택해도 좋습니다.", sub: "나를 아끼는 용기" },
+    { text: "말이 많을수록 오해는 자라나고, 진심이 담긴 짧은 침묵은 오히려 깊은 신뢰를 남깁니다.", sub: "절제가 주는 품위" },
+    { text: "행운은 거창한 날에만 찾아오지 않습니다. 잘 자고, 잘 먹고, 감사할 줄 아는 마음 곁에 깃듭니다.", sub: "일상의 복" },
+    { text: "잠시 멈추어 쉬어 가는 일도 앞으로 나아가는 방법의 하나입니다.", sub: "쉼의 지혜" },
+    { text: "내가 지킨 작은 예의와 배려는 돌고 돌아 가장 필요할 때 내 편이 되어 돌아옵니다.", sub: "따뜻한 순환" },
+    { text: "기분은 날씨처럼 바뀔 수 있지만, 그 날씨 속에서 나를 다독이는 태도는 언제나 내 몫입니다.", sub: "중심을 지키는 힘" },
+    { text: "크게 이루려 애쓰기 전에, 오늘 하루를 정직하고 성실하게 살아 낸 자신을 먼저 칭찬해 주세요.", sub: "스스로에게 건네는 박수" },
+    { text: "두려운 선택 앞에서도 한 발만 내디디면, 생각보다 길은 훨씬 부드럽게 열립니다.", sub: "조용한 용기" },
+    { text: "곁에 있는 사람의 단점을 고치려 하기보다, 이미 가진 장점을 한 번 더 알아봐 주는 하루가 되길 바랍니다.", sub: "다정한 시선" },
+    { text: "빛나는 순간만이 인생의 전부가 아닙니다. 묵묵히 버텨 낸 오늘이야말로 당신을 깊게 만듭니다.", sub: "단단한 뿌리" },
+    { text: "기대를 조금만 낮추고 감사를 조금만 높이면, 평범했던 하루도 제법 근사한 선물이 됩니다.", sub: "마음의 균형" },
+    { text: "어제의 후회에 오늘의 시간을 내어 주지 마세요. 당신에게 허락된 가장 값진 자리는 지금입니다.", sub: "현재에 머무르기" },
+    { text: "부드러움은 결코 약함이 아닙니다. 끝까지 흔들리지 않는 가장 우아한 강함입니다.", sub: "온유한 힘" },
+    { text: "무거운 짐을 혼자 다 들려 하지 마세요. 마음을 나눌 수 있는 사람이 있다는 사실만으로도 이미 든든합니다.", sub: "함께 걷는 길" },
+    { text: "새로운 시작에 늦은 때는 없습니다. 오늘 마음을 다잡았다면, 오늘이 바로 가장 좋은 첫날입니다.", sub: "언제든 다시" },
+    { text: "말투 하나, 표정 하나에 담긴 여유가 당신이 서 있는 자리의 품격을 조용히 높여 줍니다.", sub: "고요한 아우라" },
+    { text: "결과가 아직 보이지 않아도 괜찮습니다. 물 밑에서 튼튼해지는 뿌리는 늘 가장 마지막에 꽃을 피웁니다.", sub: "기다림의 가치" },
+    { text: "작은 친절을 베풀 때의 기쁜 마음이, 결국 내 하루를 가장 풍요롭게 채워 줍니다.", sub: "나눔의 기쁨" },
+    { text: "스스로를 너무 엄격하게 다그치지 마세요. 당신은 이미 충분히 애쓰며 잘 걸어오고 있습니다.", sub: "따뜻한 위로" },
+    { text: "오해는 서둘러 풀고, 고마움은 미루지 말고 전하는 날. 관계가 한결 맑아집니다.", sub: "맑은 소통" },
+    { text: "복잡한 생각은 잠시 접어 두고, 따뜻한 차 한 잔의 온기처럼 단순한 평안을 누려 보세요.", sub: "소박한 평안" },
+    { text: "당신이 진심으로 아껴 온 것들은 시간이 지날수록 더 깊은 빛을 발합니다. 오늘도 그 빛을 믿으세요.", sub: "변치 않는 가치" }
+  ];
+
+  function renderDailyQuote() {
+    var elText = document.getElementById("dailyQuoteText");
+    var elSub = document.getElementById("dailyQuoteSub");
+    if (!elText || !elSub) return;
+    // Rotate deterministically by calendar date across all 31 dignified messages
+    var y = currentDate.getFullYear();
+    var m = currentDate.getMonth() + 1;
+    var d = currentDate.getDate();
+    var dayIdx = hash("quote|" + y + "-" + m) % DAILY_QUOTES.length;
+    var q = DAILY_QUOTES[(dayIdx + d - 1) % DAILY_QUOTES.length];
+    elText.textContent = q.text;
+    elSub.textContent = q.sub;
+  }
+
   function render() {
     renderDate();
     renderGrid();
     renderDetail();
+    renderDailyQuote();
     renderAll();
   }
 
