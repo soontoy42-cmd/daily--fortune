@@ -921,7 +921,6 @@
 
           <div class="actions">
             <button type="button" class="btn-primary" id="saveCardBtn">공유용 운세 카드 만들기</button>
-            <button type="button" class="btn-secondary" id="copyTextBtn">한눈에 보기 펼치기</button>
           </div>
           <div class="toast" id="toastMsg"></div>
 
@@ -1519,9 +1518,7 @@
   document.getElementById("modeSingle").addEventListener("click", function () { setMode("single"); });
   document.getElementById("modeAll").addEventListener("click", function () { setMode("all"); });
   document.getElementById("saveCardBtn").addEventListener("click", buildShareCard);
-  document.getElementById("copyTextBtn").addEventListener("click", function () {
-    setMode(viewMode === "all" ? "single" : "all");
-  });
+
 
   render();
 })();
