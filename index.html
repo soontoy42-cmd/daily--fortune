@@ -927,12 +927,8 @@
           <div class="toast" id="toastMsg"></div>
 
           <div class="share-box" id="shareBox">
-            <p>버튼을 한 번 눌러 <strong>이미지 저장</strong>하거나 <strong>문구를 복사</strong>해 바로 공유해 보세요.</p>
+            <p>화면을 <strong>캡처</strong>해서 카톡·SNS에 편하게 공유해 보세요.</p>
             <img id="sharePreview" alt="오늘의 운세 공유 카드">
-            <div class="share-actions">
-              <button type="button" id="saveImageBtn" class="btn-primary">이미지 저장 / 공유하기</button>
-              <button type="button" id="copyFortuneBtn" class="btn-secondary">오늘 운세 문구 복사</button>
-            </div>
           </div>
         </article>
 
@@ -1470,107 +1466,8 @@
     ctx.fillText("제작 김이수", W / 2, 1370);
 
     var dataUrl = canvas.toDataURL("image/png");
-    var fileName = "운세_" + f.zodiac.short + "띠_" + dateKey(currentDate) + ".png";
-    var shareUrl = "https://soontoy42-cmd.github.io/daily--fortune/?v=3";
     var img = document.getElementById("sharePreview");
-    var saveBtn = document.getElementById("saveImageBtn");
-    var copyBtn = document.getElementById("copyFortuneBtn");
     img.src = dataUrl;
-
-    var shareBlob = null;
-    var shareFile = null;
-    if (canvas.toBlob) {
-      canvas.toBlob(function (blob) {
-        if (blob) {
-          shareBlob = blob;
-          try {
-            shareFile = new File([blob], fileName, { type: "image/png" });
-          } catch (err) {}
-        }
-      }, "image/png");
-    }
-
-    function triggerDownload() {
-      var a = document.createElement("a");
-      if (shareBlob && window.URL && URL.createObjectURL) {
-        var objUrl = URL.createObjectURL(shareBlob);
-        a.href = objUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1500);
-      } else {
-        a.href = dataUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-      showToast("운세 카드 이미지를 저장했어요!");
-    }
-
-    saveBtn.onclick = function () {
-      if (shareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
-        navigator.share({
-          files: [shareFile],
-          title: f.zodiac.name + " 오늘의 일일운세",
-          text: "오늘, 당신에게 다가오는 좋은 기운 · 제작 김이수"
-        }).then(function () {
-          showToast("공유 창을 열었어요!");
-        }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          triggerDownload();
-        });
-        return;
-      }
-      triggerDownload();
-    };
-
-    var copyText = [
-      formatDateKo(currentDate) + " · " + f.zodiac.hanja + " " + f.zodiac.name + " 일일운세 (" + f.score + "점 " + f.stars + ")",
-      "“" + f.keyword + "”",
-      "",
-      f.body,
-      "",
-      "• 좋은 만남: " + f.meeting.title + " (" + f.zodiac.match + "와 좋은 기운)",
-      "• 추천 색상: " + f.color.name + " (" + f.color.hex + ")",
-      "• 추천 장소: " + f.place.name,
-      "• 뷰티 어드바이스: " + f.beauty.title,
-      "• 행운의 시간: " + f.time + " / 숫자: " + f.numbers,
-      "",
-      "제작 김이수",
-      shareUrl
-    ].join("\n");
-
-    copyBtn.onclick = function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(copyText).then(function () {
-          showToast("오늘 운세 문구를 복사했어요! 카톡에 붙여 넣어 보세요.");
-        }).catch(function () {
-          fallbackCopy(copyText);
-        });
-      } else {
-        fallbackCopy(copyText);
-      }
-    };
-
-    function fallbackCopy(text) {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("오늘 운세 문구를 복사했어요! 카톡에 붙여 넣어 보세요.");
-      } catch (e) {
-        showToast("복사를 지원하지 않는 환경이에요. 이미지를 저장해 주세요.");
-      }
-      document.body.removeChild(ta);
-    }
     var shareBox = document.getElementById("shareBox");
     shareBox.classList.add("show");
     if (shareBox.scrollIntoView) {
