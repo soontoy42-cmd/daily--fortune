@@ -852,7 +852,7 @@
 <body>
   <div class="wrap">
     <header class="hero">
-      <div class="seal-mark" aria-hidden="true">吉日</div>
+      <div class="seal-mark" aria-hidden="true">좋은 날</div>
       <h1>오늘의 띠별 일일운세</h1>
       <p class="subtitle">좋은 만남, 행운의 색과 장소, 오늘의 뷰티 한 스푼</p>
 
@@ -1356,21 +1356,25 @@
     roundRect(ctx, 62, 62, W - 124, H - 124, 24);
     ctx.stroke();
 
-    // Top seal
+    // Top refined Korean wooden seal stamp ("좋은 날")
     ctx.save();
-    ctx.translate(W / 2, 130);
-    ctx.rotate(-0.06);
-    ctx.fillStyle = "rgba(182,56,48,0.10)";
-    roundRect(ctx, -38, -32, 76, 64, 14);
+    ctx.translate(W / 2, 128);
+    ctx.rotate(-0.04);
+    ctx.fillStyle = "rgba(182,56,48,0.08)";
+    roundRect(ctx, -56, -28, 112, 56, 12);
     ctx.fill();
     ctx.strokeStyle = "#B63830";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(182,56,48,0.35)";
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, -50, -22, 100, 44, 8);
     ctx.stroke();
     ctx.fillStyle = "#B63830";
-    ctx.font = "700 28px Georgia, serif";
+    ctx.font = "700 23px 'Hahmlet', Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("吉日", 0, 2);
+    ctx.fillText("좋은 날", 0, 1);
     ctx.restore();
 
     // Date & Heading
