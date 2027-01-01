@@ -1384,7 +1384,7 @@
 
     // Top circular gold-framed Gaonnuri medallion logo
     var logoR = 72;
-    var logoY = 124;
+    var logoY = 122;
     ctx.save();
     ctx.shadowColor = "rgba(105, 78, 34, 0.18)";
     ctx.shadowBlur = 18;
@@ -1421,16 +1421,16 @@
     ctx.fillStyle = "#655B50";
     ctx.font = "600 28px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(formatDateKo(currentDate), W / 2, 205);
+    ctx.fillText(formatDateKo(currentDate), W / 2, 232);
 
     ctx.fillStyle = "#221D18";
     ctx.font = "700 58px Georgia, serif";
-    ctx.fillText(f.zodiac.hanja + "  " + f.zodiac.name + " 일일운세", W / 2, 280);
+    ctx.fillText(f.zodiac.hanja + "  " + f.zodiac.name + " 일일운세", W / 2, 300);
 
     // Score pill
     ctx.fillStyle = "#B63830";
     ctx.font = "700 44px Georgia, serif";
-    ctx.fillText(f.score + "점  " + f.stars, W / 2, 345);
+    ctx.fillText(f.score + "점  " + f.stars, W / 2, 362);
 
     // Divider
     ctx.strokeStyle = "rgba(34,29,24,0.14)";
