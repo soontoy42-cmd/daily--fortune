@@ -763,20 +763,18 @@
   .creator-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 16px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    font-size: 13px;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 300;
     color: var(--ink-muted);
+    opacity: 0.62;
+    letter-spacing: 0.08em;
   }
 
   .creator-badge strong {
-    font-family: "Hahmlet", Georgia, serif;
-    color: var(--ink);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 300;
+    color: inherit;
+    letter-spacing: 0.08em;
   }
 
   .footer-note {
@@ -1462,38 +1460,11 @@
     ctx.font = "600 24px sans-serif";
     ctx.fillText("행운의 시간 " + f.time + "  ·  행운의 숫자 " + f.numbers, W / 2, 1316);
 
-    // Matching rounded pill badge: soft "제작" + bold "김이수"
-    var pillY = 1368;
-    var labelLeft = "제작";
-    var labelRight = "김이수";
-    ctx.font = "500 24px sans-serif";
-    var wLeft = ctx.measureText(labelLeft).width;
-    ctx.font = "700 25px 'Hahmlet', Georgia, serif";
-    var wRight = ctx.measureText(labelRight).width;
-    var gapLR = 14;
-    var padX = 28;
-    var pillW = wLeft + gapLR + wRight + padX * 2;
-    var pillH = 54;
-    var pillX = (W - pillW) / 2;
-
-    ctx.fillStyle = "#FFFCF6";
-    roundRect(ctx, pillX, pillY - pillH / 2, pillW, pillH, 27);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(34,29,24,0.12)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#655B50";
-    ctx.font = "500 24px sans-serif";
-    ctx.fillText(labelLeft, pillX + padX, pillY + 1);
-
-    ctx.fillStyle = "#221D18";
-    ctx.font = "700 25px 'Hahmlet', Georgia, serif";
-    ctx.fillText(labelRight, pillX + padX + wLeft + gapLR, pillY + 1);
-    ctx.textBaseline = "alphabetic";
+    // Understated, delicate, thin, barely-there creator credit
     ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(101, 91, 80, 0.56)";
+    ctx.font = "300 20px sans-serif";
+    ctx.fillText("제작 김이수", W / 2, 1368);
 
     var dataUrl = canvas.toDataURL("image/png");
     var img = document.getElementById("sharePreview");
