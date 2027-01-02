@@ -1078,12 +1078,10 @@
           <div class="toast" id="toastMsg"></div>
 
           <div class="share-box" id="shareBox">
-            <p>아래 버튼으로 저장·공유하거나 위 카드를 길게 눌러 저장해 보세요.</p>
             <img id="sharePreview" alt="오늘의 운세 공유 카드">
             <div class="share-btns">
               <button type="button" class="share-btn share-btn-save" id="btnSaveCard">이미지 저장하기</button>
               <button type="button" class="share-btn share-btn-share" id="btnNativeShare">공유하기</button>
-              <button type="button" class="share-btn share-btn-copy" id="btnCopyLink">링크 복사하기</button>
             </div>
           </div>
         </article>
@@ -1932,25 +1930,9 @@
       copyTextFallback(SHARE_PAGE_URL).then(function () {
         showToast("이 기기에서는 링크를 복사했어요. 카톡에 바로 붙여 넣어 주세요!");
       }).catch(function () {
-        showToast("아래 링크 복사 버튼을 이용해 주세요.");
+        showToast("공유가 제한된 환경이에요. 주소창 링크를 복사해 주세요.");
       });
     }
-  });
-
-  document.getElementById("btnCopyLink").addEventListener("click", function () {
-    var btn = this;
-    copyTextFallback(SHARE_PAGE_URL).then(function () {
-      var orig = btn.textContent;
-      btn.textContent = "✓ 링크가 복사되었어요";
-      btn.classList.add("copied");
-      showToast("링크가 복사되었어요. 카톡에 붙여 넣어 공유해 보세요!");
-      setTimeout(function () {
-        btn.textContent = orig;
-        btn.classList.remove("copied");
-      }, 1800);
-    }).catch(function () {
-      showToast("복사가 제한된 환경이에요. 주소창 링크를 복사해 주세요.");
-    });
   });
 
   document.getElementById("prevDay").addEventListener("click", function () {
