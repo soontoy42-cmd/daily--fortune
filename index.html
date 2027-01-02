@@ -1000,53 +1000,6 @@
     border-radius: 0 !important;
     object-fit: contain !important;
   }
-
-  .card-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 20px 16px;
-    background: rgba(15, 24, 22, 0.90);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .card-modal.open { display: flex; }
-  .card-modal img {
-    max-width: min(92vw, 420px);
-    max-height: 76vh;
-    width: auto;
-    height: auto;
-    border-radius: 14px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-    -webkit-touch-callout: default;
-    user-select: auto;
-  }
-  .card-modal-tip {
-    margin: 0;
-    color: #F7F1E6;
-    font-size: 13.5px;
-    line-height: 1.45;
-    text-align: center;
-    font-weight: 500;
-  }
-  .card-modal-close {
-    appearance: none;
-    -webkit-appearance: none;
-    border: 1px solid rgba(255,255,255,0.35);
-    background: rgba(255,255,255,0.14);
-    color: #fff;
-    border-radius: 999px;
-    padding: 9px 26px;
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
 </style>
 </head>
 <body>
@@ -1125,11 +1078,12 @@
           <div class="toast" id="toastMsg"></div>
 
           <div class="share-box" id="shareBox">
-            <p>아래 버튼으로 카드 이미지를 저장하거나 바로 공유해 보세요.</p>
+            <p>아래 버튼으로 저장·공유하거나 위 카드를 길게 눌러 저장해 보세요.</p>
             <img id="sharePreview" alt="오늘의 운세 공유 카드">
             <div class="share-btns">
               <button type="button" class="share-btn share-btn-save" id="btnSaveCard">이미지 저장하기</button>
               <button type="button" class="share-btn share-btn-share" id="btnNativeShare">공유하기</button>
+              <button type="button" class="share-btn share-btn-copy" id="btnCopyLink">링크 복사하기</button>
             </div>
           </div>
         </article>
@@ -1920,41 +1874,6 @@
     return new Blob([arr], { type: mime });
   }
 
-  function openCardModal() {
-    var modal = document.getElementById("cardModal");
-    var img = document.getElementById("cardModalImg");
-    if (!modal || !img || !lastShareDataUrl) return;
-    img.src = lastShareDataUrl;
-    modal.classList.add("open");
-  }
-
-  function closeCardModal() {
-    var modal = document.getElementById("cardModal");
-    if (modal) modal.classList.remove("open");
-  }
-
-  var modalEl = document.getElementById("cardModal");
-  var modalCloseEl = document.getElementById("cardModalClose");
-  if (modalCloseEl) modalCloseEl.addEventListener("click", closeCardModal);
-  if (modalEl) {
-    modalEl.addEventListener("click", function (e) {
-      if (e.target === modalEl) closeCardModal();
-    });
-  }
-
-  function triggerBlobDownload(blob, fileName) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    a.rel = "noopener";
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-  }
-
   // Events
 
   document.getElementById("btnSaveCard").addEventListener("click", function () {
@@ -1964,86 +1883,74 @@
     }
     var ua = navigator.userAgent || "";
     var isKakao = /KAKAOTALK/i.test(ua);
-    var isIOS = /iPhone|iPad|iPod/i.test(ua);
     var isSandbox = (window.self !== window.top);
-
     if (isSandbox) {
-      openCardModal();
+      showToast("이 화면에서는 카드를 길게 눌러 저장하거나 링크를 복사해 주세요.");
       return;
     }
-
     try {
       var blob = dataUrlToBlob(lastShareDataUrl);
-      var file = (typeof File === "function")
-        ? new File([blob], lastShareFileName, { type: "image/png" })
-        : null;
-
-      // KakaoTalk in-app & iOS Safari ignore a.download on blob URLs;
-      // use native share sheet with the actual PNG file when supported.
-      if ((isKakao || isIOS) && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: lastShareTitle }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          openCardModal();
-        });
-        return;
-      }
-
-      // Standard Android Chrome / Samsung Internet / desktop browsers
-      triggerBlobDownload(blob, lastShareFileName);
-      if (isKakao) {
-        setTimeout(function () { openCardModal(); }, 450);
-      } else {
-        showToast("카드 이미지를 저장했어요!");
-      }
-    } catch (e) {
-      openCardModal();
-    }
-  });
-
-  document.getElementById("btnNativeShare").addEventListener("click", function () {
-    var fallbackShareUrl = function () {
-      if (navigator.share) {
-        navigator.share({
-          title: lastShareTitle,
-          text: lastShareText,
-          url: SHARE_PAGE_URL
-        }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          copyTextFallback(SHARE_PAGE_URL).then(function () {
-            showToast("링크를 복사했어요. 카톡에 붙여 넣어 공유해 보세요!");
-          }).catch(function () {
-            showToast("위 주소창의 링크를 복사해 공유해 주세요.");
-          });
-        });
-      } else {
-        copyTextFallback(SHARE_PAGE_URL).then(function () {
-          showToast("링크를 복사했어요. 카톡에 붙여 넣어 공유해 보세요!");
-        }).catch(function () {
-          showToast("위 주소창의 링크를 복사해 공유해 주세요.");
-        });
-      }
-    };
-
-    try {
-      if (lastShareDataUrl && typeof File === "function" && navigator.share && navigator.canShare) {
-        var blob = dataUrlToBlob(lastShareDataUrl);
+      if (isKakao && navigator.canShare) {
         var file = new File([blob], lastShareFileName, { type: "image/png" });
         if (navigator.canShare({ files: [file] })) {
-          navigator.share({
-            files: [file],
-            title: lastShareTitle,
-            text: lastShareText + "
-" + SHARE_PAGE_URL
-          }).catch(function (err) {
-            if (err && err.name === "AbortError") return;
-            fallbackShareUrl();
+          navigator.share({ files: [file], title: lastShareTitle }).catch(function () {
+            showToast("카톡 안에서는 위 카드를 길게 눌러 저장해 주세요.");
           });
           return;
         }
       }
-    } catch (e) {}
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = lastShareFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+      showToast(isKakao ? "저장되지 않으면 위 카드를 길게 눌러 저장해 주세요." : "이미지 저장을 시작했어요!");
+    } catch (e) {
+      showToast("위 카드를 길게 눌러 저장해 주세요.");
+    }
+  });
 
-    fallbackShareUrl();
+  document.getElementById("btnNativeShare").addEventListener("click", function () {
+    var payload = {
+      title: lastShareTitle,
+      text: lastShareText,
+      url: SHARE_PAGE_URL
+    };
+    if (navigator.share) {
+      navigator.share(payload).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyTextFallback(SHARE_PAGE_URL).then(function () {
+          showToast("공유 창이 안 열려 링크를 복사했어요. 카톡에 붙여 넣어 주세요!");
+        }).catch(function () {
+          showToast("아래 링크 복사 버튼을 이용해 주세요.");
+        });
+      });
+    } else {
+      copyTextFallback(SHARE_PAGE_URL).then(function () {
+        showToast("이 기기에서는 링크를 복사했어요. 카톡에 바로 붙여 넣어 주세요!");
+      }).catch(function () {
+        showToast("아래 링크 복사 버튼을 이용해 주세요.");
+      });
+    }
+  });
+
+  document.getElementById("btnCopyLink").addEventListener("click", function () {
+    var btn = this;
+    copyTextFallback(SHARE_PAGE_URL).then(function () {
+      var orig = btn.textContent;
+      btn.textContent = "✓ 링크가 복사되었어요";
+      btn.classList.add("copied");
+      showToast("링크가 복사되었어요. 카톡에 붙여 넣어 공유해 보세요!");
+      setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1800);
+    }).catch(function () {
+      showToast("복사가 제한된 환경이에요. 주소창 링크를 복사해 주세요.");
+    });
   });
 
   document.getElementById("prevDay").addEventListener("click", function () {
@@ -2088,11 +1995,5 @@
   render();
 })();
 </script>
-
-<div class="card-modal" id="cardModal" role="dialog" aria-modal="true" aria-label="운세 카드 크게 보기">
-  <p class="card-modal-tip">아래 이미지를 1초 길게 눌러<br><strong>‘이미지 저장’</strong>을 선택해 주세요</p>
-  <img id="cardModalImg" alt="오늘의 운세 카드 원본 이미지">
-  <button type="button" class="card-modal-close" id="cardModalClose">닫기</button>
-</div>
 </body>
 </html>
